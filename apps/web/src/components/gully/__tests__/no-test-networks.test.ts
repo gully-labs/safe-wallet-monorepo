@@ -25,7 +25,7 @@ const chain = (chainId: string, isTestnet: boolean) => ({ chainId, isTestnet })
 describe('Show test networks: off by default, saved with the other settings', () => {
   it('is off until switched on', () => {
     expect(initialState.showTestNetworks).toBe(false)
-    const state = (settings: typeof initialState) => ({ [settingsSlice.name]: settings }) as unknown as RootState
+    const state = (settings: typeof initialState) => ({ [settingsSlice.name]: settings } as unknown as RootState)
     expect(selectShowTestNetworks(state(initialState))).toBe(false)
     // a browser that saved its settings before the switch existed
     expect(selectShowTestNetworks(state({ ...initialState, showTestNetworks: undefined }))).toBe(false)
@@ -105,7 +105,12 @@ describe('the header chain switcher lists the manifest without the hidden test n
         transactionService: 'http://nginx:8000/txs',
         nativeCurrency: { symbol: 'ETH' },
       },
-      { chainId: '8453', chainName: 'Base', shortName: 'base', transactionService: 'https://api.safe.global/tx-service/base' },
+      {
+        chainId: '8453',
+        chainName: 'Base',
+        shortName: 'base',
+        transactionService: 'https://api.safe.global/tx-service/base',
+      },
     ] as unknown as Chain[]
     const m = manifestFromConfigs(configs)
     expect(m.map((c) => [c.chainId, c.kind])).toEqual([
