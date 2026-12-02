@@ -37,7 +37,7 @@ const BENEFITS: { icon: IconName; title: string; text: string }[] = [
   {
     icon: 'shieldCheck',
     title: 'Unmodified Safe 1.4.1 contracts',
-    text: 'The unmodified Safe 1.4.1 contracts: at the canonical addresses on Anubis Network and Robinhood Chain, at Gully's deterministic deployment on Kinetiq Elysium, source-verified on verify.gullychain.xyz.',
+    text: 'The unmodified Safe 1.4.1 contracts: at the canonical addresses on Anubis Network and Robinhood Chain, at the Gully deterministic deployment on Kinetiq Elysium, source-verified on verify.gullychain.xyz.',
   },
 ]
 
