@@ -153,7 +153,8 @@ const GullyChainSwitcher = (): ReactElement => {
     if (!manifest) return ''
     const source = manifest.length ? manifest : manifestFromConfigs(configs)
     const list = shownManifestChains(source, showTestNetworks, urlChainId)
-    return list.length ? JSON.stringify({ chains: list }) : ''
+    // a list with no chain for this surface would make the kit fall back to its bundled chains: wait instead
+    return list.some((c) => c.surfaces?.[SWITCHER_SURFACE]) ? JSON.stringify({ chains: list }) : ''
   }, [manifest, configs, showTestNetworks, urlChainId])
 
   useEffect(() => {
