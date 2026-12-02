@@ -10,6 +10,7 @@ import { trackEvent, SETTINGS_EVENTS } from '@/services/analytics'
 import { useDarkMode } from '@/hooks/useDarkMode'
 import ExternalLink from '@/components/common/ExternalLink'
 import { BRAND_NAME } from '@/config/constants'
+import TestNetworksSwitch from '@/components/common/TestNetworksSwitch'
 
 const Appearance: NextPage = () => {
   const dispatch = useAppDispatch()
@@ -104,6 +105,20 @@ const Appearance: NextPage = () => {
                 }
                 label="Dark mode"
               />
+            </Grid>
+          </Grid>
+
+          <Grid container spacing={3} sx={{ alignItems: 'center', marginTop: 2 }}>
+            <Grid item lg={4} xs={12}>
+              <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
+                Networks
+              </Typography>
+            </Grid>
+            <Grid item xs>
+              <Typography sx={{ mb: 1 }}>
+                Test networks are for developers and hold no real funds. They are hidden until you switch them on.
+              </Typography>
+              <TestNetworksSwitch />
             </Grid>
           </Grid>
         </Paper>

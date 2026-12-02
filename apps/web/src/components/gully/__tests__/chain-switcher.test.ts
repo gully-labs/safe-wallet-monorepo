@@ -22,7 +22,9 @@ describe('Gully Multisig chain switcher', () => {
 
   it('the selector offers every configured chain, also with a Safe open', () => {
     const selector = read('components/common/NetworkSelector/index.tsx')
-    expect(selector).toContain('configs.map((config) => config.chainId)')
+    expect(selector).toContain('listed.map((config) => config.chainId)')
+    // every chain but hidden test networks (owner 2026-12-02): see no-test-networks.test.ts
+    expect(selector).toContain('const listed = configs.filter(isShown)')
     expect(selector).not.toContain('allMultiChainSafes')
   })
 

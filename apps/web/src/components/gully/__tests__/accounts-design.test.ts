@@ -46,14 +46,17 @@ describe('activity feed helpers', () => {
     expect(dailySeries(stats.chains[1].txs_daily, 30, now).every((p) => p.v === 0)).toBe(true)
   })
 
-  it('sums the chains and keeps the file order; a chain with no rows has zero activity, not invented activity', () => {
+  it('sums the mainnet chains and keeps the file order; a test network in the file is not counted or listed', () => {
     const s = summarize(stats, now)!
-    expect(s.multisigs).toBe(16)
-    expect(s.transactions).toBe(51)
-    expect(s.chains).toBe(2)
-    expect(s.perChain.map((c) => c.id)).toEqual([6714, 485590])
+    expect(s.multisigs).toBe(7)
+    expect(s.transactions).toBe(12)
+    expect(s.chains).toBe(1)
+    expect(s.perChain.map((c) => c.id)).toEqual([6714])
     expect(s.perChain[0].last7).toBe(12)
-    expect(s.perChain[1].created.every((p) => p.v === 0)).toBe(true)
+    expect(s.perChain.every((c) => c.kind === 'mainnet')).toBe(true)
+    // the file's own flag is enough, whatever the chain is called
+    const flagged = summarize({ ...stats, chains: [{ ...stats.chains[0], testnet: true }, stats.chains[0]] }, now)!
+    expect(flagged.chains).toBe(1)
     expect(summarize(null)).toBeNull()
     expect(summarize({ updated: 'x', chains: 'nope' } as unknown as StatsFile)).toBeNull()
   })

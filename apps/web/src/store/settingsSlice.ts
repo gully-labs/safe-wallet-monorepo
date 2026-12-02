@@ -41,6 +41,9 @@ export type SettingsState = {
 
   hideSuspiciousTransactions?: boolean
 
+  /** Gully Multisig: list test networks too (off by default; see hooks/useVisibleChains) */
+  showTestNetworks?: boolean
+
   shortName: {
     copy: boolean
     qr: boolean
@@ -68,6 +71,8 @@ export const initialState: SettingsState = {
   hideDust: true,
 
   hideSuspiciousTransactions: true,
+
+  showTestNetworks: false,
 
   // The `shortName` object contains settings related to short name interactions.
   // The `copy` setting determines if the short name can be copied, while the `qr` setting
@@ -144,6 +149,9 @@ export const settingsSlice = createSlice({
     hideSuspiciousTransactions: (state, { payload }: PayloadAction<boolean>) => {
       state.hideSuspiciousTransactions = payload
     },
+    setShowTestNetworks: (state, { payload }: PayloadAction<boolean>) => {
+      state.showTestNetworks = payload
+    },
     setRpc: (state, { payload }: PayloadAction<{ chainId: string; rpc: string }>) => {
       const { chainId, rpc } = payload
       if (rpc) {
@@ -180,6 +188,7 @@ export const {
   setTokenList,
   setHideDust,
   hideSuspiciousTransactions,
+  setShowTestNetworks,
   setRpc,
   setTenderly,
   setOnChainSigning,
@@ -215,6 +224,7 @@ export const isEnvInitialState = createSelector([selectSettings, (_, chainId) =>
 export const selectOnChainSigning = createSelector(selectSettings, (settings) => settings.signing.onChainSigning)
 export const selectBlindSigning = createSelector(selectSettings, (settings) => settings.signing.blindSigning)
 export const selectHideDust = createSelector(selectSettings, (settings) => settings.hideDust ?? true)
+export const selectShowTestNetworks = createSelector(selectSettings, (settings) => settings.showTestNetworks ?? false)
 
 // Curation selectors
 export const selectCuratedNestedSafes = createSelector(

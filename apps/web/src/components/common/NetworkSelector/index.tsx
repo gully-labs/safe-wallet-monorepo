@@ -36,6 +36,8 @@ import useChainId from '@/hooks/useChainId'
 import { InfoOutlined } from '@mui/icons-material'
 import { useSafeApps } from '@/hooks/safe-apps/useSafeApps'
 import { AppRoutes } from '@/config/routes'
+import { useIsChainShown } from '@/hooks/useVisibleChains'
+import TestNetworksSwitch from '@/components/common/TestNetworksSwitch'
 
 export const getNetworkLink = (
   router: NextRouter,
@@ -144,7 +146,7 @@ const TestnetDivider = () => {
           color: 'border.main',
         }}
       >
-        Testnets
+        Test networks
       </Typography>
     </Divider>
   )
@@ -166,6 +168,7 @@ const UndeployedNetworks = ({
   const addressBook = useAddressBook()
   const safeName = addressBook[safeAddress]
   const { configs } = useChains()
+  const isShown = useIsChainShown()
 
   const deployedChainInfos = useMemo(
     () => chains.filter((chain) => deployedChains.includes(chain.chainId)),
@@ -180,9 +183,10 @@ const UndeployedNetworks = ({
   const availableNetworks = useMemo(
     () =>
       allCompatibleChains?.filter(
-        (config) => !deployedChains.includes(config.chainId) && hasMultiChainAddNetworkFeature(config),
+        (config) =>
+          !deployedChains.includes(config.chainId) && hasMultiChainAddNetworkFeature(config) && isShown(config),
       ) || [],
-    [allCompatibleChains, deployedChains],
+    [allCompatibleChains, deployedChains, isShown],
   )
 
   const [testNets, prodNets] = useMemo(
@@ -338,6 +342,7 @@ const NetworkSelector = ({
   const safeAddress = useSafeAddress()
   const currentChain = useCurrentChain()
   const { currentSafeApp } = useSafeApps()
+  const isShown = useIsChainShown()
 
   const isSafeOpened = safeAddress !== ''
 
@@ -345,9 +350,12 @@ const NetworkSelector = ({
 
   const availableChainIds = useMemo(() => {
     // Gully Multisig: every chain the config service serves is offered, also with a Safe open (upstream lists only the
-    // chains that Safe is deployed on, which left a one-chain Safe with a one-item selector)
-    return uniq([chainId, ...configs.map((config) => config.chainId)])
-  }, [chainId, configs])
+    // chains that Safe is deployed on, which left a one-chain Safe with a one-item selector). Test networks are listed
+    // only when "Show test networks" is on, or when the address bar names one (hooks/useVisibleChains).
+    const listed = configs.filter(isShown)
+    const current = configs.find((config) => config.chainId === chainId)
+    return uniq([...(current && isShown(current) ? [chainId] : []), ...listed.map((config) => config.chainId)])
+  }, [chainId, configs, isShown])
 
   const [testNets, prodNets] = useMemo(
     () =>
@@ -453,6 +461,9 @@ const NetworkSelector = ({
       {testNets.length > 0 && <TestnetDivider />}
 
       {testNets.map((chain) => renderMenuItem(chain.chainId, false))}
+
+      <Divider sx={{ m: '0px !important' }} />
+      <TestNetworksSwitch dense />
 
       {offerSafeCreation && isSafeOpened && addNetworkFeatureEnabled && (
         <UndeployedNetworks

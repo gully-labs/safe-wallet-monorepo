@@ -5,6 +5,8 @@ import chains from '@/config/chains'
 import { parsePrefixedAddress } from '@safe-global/utils/utils/addresses'
 import useWallet from './wallets/useWallet'
 import useChains from './useChains'
+import { useAppSelector } from '@/store'
+import { selectShowTestNetworks } from '@/store/settingsSlice'
 
 // Use the location object directly because Next.js's router.query is available only on mount
 const getLocationQuery = (): ParsedUrlQuery => {
@@ -33,8 +35,13 @@ export const useUrlChainId = (): string | undefined => {
 const useWalletChainId = (): string | undefined => {
   const wallet = useWallet()
   const { configs } = useChains()
+  // Gully Multisig: test networks are hidden unless switched on, so the wallet's network only counts when it is listed
+  const showTestNetworks = useAppSelector(selectShowTestNetworks)
   const walletChainId =
-    wallet?.chainId && configs.some(({ chainId }) => chainId === wallet.chainId) ? wallet.chainId : undefined
+    wallet?.chainId &&
+    configs.some(({ chainId, isTestnet }) => chainId === wallet.chainId && (showTestNetworks || !isTestnet))
+      ? wallet.chainId
+      : undefined
   return walletChainId
 }
 

@@ -12,6 +12,7 @@ import { useSafeCreationData } from '../../hooks/useSafeCreationData'
 import { CounterfactualFeature } from '@/features/counterfactual'
 import { useLoadFeature } from '@/features/__core__'
 import useChains from '@/hooks/useChains'
+import { useIsChainShown } from '@/hooks/useVisibleChains'
 import { useAppDispatch, useAppSelector } from '@/store'
 import { selectRpc } from '@/store/settingsSlice'
 import { createWeb3ReadOnly } from '@/hooks/wallets/web3'
@@ -259,6 +260,7 @@ export const CreateSafeOnNewChain = ({
 > & {
   deployedChainIds: string[]
 }) => {
+  const isShown = useIsChainShown()
   const { configs } = useChains()
   const deployedChains = useMemo(
     () => configs.filter((config) => config.chainId === deployedChainIds[0]),
@@ -271,9 +273,10 @@ export const CreateSafeOnNewChain = ({
   const replayableChains = useMemo(
     () =>
       allCompatibleChains?.filter(
-        (config) => !deployedChainIds.includes(config.chainId) && hasMultiChainAddNetworkFeature(config),
+        (config) =>
+          !deployedChainIds.includes(config.chainId) && hasMultiChainAddNetworkFeature(config) && isShown(config),
       ) || [],
-    [allCompatibleChains, deployedChainIds],
+    [allCompatibleChains, deployedChainIds, isShown],
   )
 
   return (

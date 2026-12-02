@@ -4,7 +4,7 @@ import type { Chain } from '@safe-global/store/gateway/AUTO_GENERATED/chains'
 import ChainIndicator from '../ChainIndicator'
 import css from './styles.module.css'
 import { useFormContext } from 'react-hook-form'
-import useChains from '@/hooks/useChains'
+import useVisibleChains from '@/hooks/useVisibleChains'
 
 type NetworkMultiSelectorInputProps = {
   value: Chain[]
@@ -27,7 +27,8 @@ const NetworkMultiSelectorInput = ({
   helperText,
   showSelectAll = false,
 }: NetworkMultiSelectorInputProps): ReactElement => {
-  const { configs } = useChains()
+  // test networks are offered only when "Show test networks" is on (hooks/useVisibleChains)
+  const configs = useVisibleChains()
   const { setValue } = useFormContext()
 
   const getOptionDisabled = isOptionDisabled || (() => false)

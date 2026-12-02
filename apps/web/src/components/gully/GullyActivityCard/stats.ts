@@ -10,6 +10,7 @@ export type DailyCount = { day: string; n: number }
 export type ChainStats = {
   id: number
   name: string
+  testnet?: boolean
   safes: number
   txs: number
   safes_daily?: DailyCount[]
@@ -73,10 +74,14 @@ export const dailySeries = (daily: DailyCount[] | undefined, days = WINDOW_DAYS,
 
 export const chainKind = (name: string): 'testnet' | 'mainnet' => (/testnet/i.test(name) ? 'testnet' : 'mainnet')
 
-/** Totals across chains plus the per-chain series the card draws. Chains come back in the file's order. */
+/**
+ * Totals across chains plus the per-chain series the card draws. Chains come back in the file's order. Mainnet chains
+ * only (owner 2026-12-01): a test network in the file (or in a copy cached before that) is not counted or listed.
+ */
 export const summarize = (stats: StatsFile | null | undefined, now = Date.now()): Summary | null => {
   if (!stats || !Array.isArray(stats.chains)) return null
-  const perChain: ChainSummary[] = stats.chains.map((c) => {
+  const mainnets = stats.chains.filter((c) => !c.testnet && chainKind(String(c.name)) === 'mainnet')
+  const perChain: ChainSummary[] = mainnets.map((c) => {
     const executed = dailySeries(c.txs_daily, WINDOW_DAYS, now)
     return {
       id: Number(c.id),

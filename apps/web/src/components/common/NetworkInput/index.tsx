@@ -8,6 +8,7 @@ import css from './styles.module.css'
 import { type ReactElement, useCallback, useMemo } from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
 import { type Chain } from '@safe-global/store/gateway/AUTO_GENERATED/chains'
+import { useIsChainShown } from '@/hooks/useVisibleChains'
 
 const NetworkInput = ({
   name,
@@ -20,7 +21,16 @@ const NetworkInput = ({
 }): ReactElement => {
   const isDarkMode = useDarkMode()
   const theme = useTheme()
-  const [testNets, prodNets] = useMemo(() => partition(chainConfigs, (config) => config.isTestnet), [chainConfigs])
+  // test networks are offered only when "Show test networks" is on (hooks/useVisibleChains)
+  const isShown = useIsChainShown()
+  const [testNets, prodNets] = useMemo(
+    () =>
+      partition(
+        chainConfigs.filter((config) => isShown(config)),
+        (config) => config.isTestnet,
+      ),
+    [chainConfigs, isShown],
+  )
   const { control } = useFormContext() || {}
 
   const renderMenuItem = useCallback(
@@ -80,7 +90,7 @@ const NetworkInput = ({
           >
             {prodNets.map((chain) => renderMenuItem(chain.chainId, !chain.available))}
 
-            {testNets.length > 0 && <ListSubheader className={css.listSubHeader}>Testnets</ListSubheader>}
+            {testNets.length > 0 && <ListSubheader className={css.listSubHeader}>Test networks</ListSubheader>}
 
             {testNets.map((chain) => renderMenuItem(chain.chainId, !chain.available))}
           </Select>

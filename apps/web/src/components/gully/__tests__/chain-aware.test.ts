@@ -102,11 +102,11 @@ describe('Gully Multisig: the components read the chain, they do not assume the 
 describe('Gully Multisig: the landing names the chains it serves', () => {
   const landing = readFileSync(join(__dirname, '..', 'landing', 'GullyLanding.tsx'), 'utf8')
 
-  it('leads with Anubis Network and has one h1', () => {
-    expect(landing).toContain('Anubis Network · Kinetiq Elysium · Gully Chain Testnet · Safe 1.4.1')
+  it('names the mainnet chains, Kinetiq Elysium first, and has one h1', () => {
+    expect(landing).toContain('Kinetiq Elysium · Robinhood Chain · Anubis Network · Safe 1.4.1')
     expect(landing.match(/<h1\b/g)).toHaveLength(1)
     expect(landing).toContain(
-      'Anubis Network (chain id 6714, a mainnet), Kinetiq Elysium (chain id 99901, a mainnet) and Gully Chain Testnet (chain id 485590',
+      'Kinetiq Elysium (chain id 99901), Robinhood Chain (chain id 4663) and Anubis Network (chain id 6714).',
     )
   })
 
