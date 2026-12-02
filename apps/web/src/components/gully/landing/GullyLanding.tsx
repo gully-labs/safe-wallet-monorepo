@@ -1,21 +1,18 @@
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
+import { useMemo, type ReactElement } from 'react'
 import Head from 'next/head'
-import { formatEther } from 'ethers'
 import Link from 'next/link'
 import { AppRoutes } from '@/config/routes'
-import { GATEWAY_URL_PRODUCTION } from '@/config/constants'
-import { CountUp, CumulativeChart, DailyColumns } from './charts'
 import { Icon, type IconName } from './icons'
 import HeroLive from './HeroLive'
 import Footer from '@/components/common/Footer'
-import { GULLY_EXPLORER, useGullySafeStats, type SafeCreation } from './useGullySafeStats'
 import css from './styles.module.css'
 import { GULLY_PRIVACY_URL, GULLY_TERMS_URL } from '@/config/gully'
 
 /**
- * Gully Multisig landing (/welcome): marketing copy, the connect card, live Safe numbers and the mascot. The app serves
- * Anubis Network (6714) and Kinetiq Elysium (99901), both mainnets, and Gully Chain Testnet (485590): the copy names them, and what is only on the
- * testnet (passkey signer contracts, the 4337 module and paymaster, the live numbers) says so.
+ * Gully Multisig landing (/welcome): marketing copy, the connect card and the live numbers of the mainnet chains
+ * (HeroLive). Mainnet only (owner rule 2026-12-01): the copy names Kinetiq Elysium (99901),
+ * Robinhood Chain (4663) and Anubis Network (6714); what is not on a mainnet yet (passkey signers, the 4337 module and
+ * gas sponsorship) reads "Coming soon" with no number. The test network the app also serves is named nowhere here.
  */
 
 const DOCS_SAFE = 'https://docs.gullychain.xyz/safe/'
@@ -30,17 +27,17 @@ const BENEFITS: { icon: IconName; title: string; text: string }[] = [
   {
     icon: 'keyRound',
     title: 'Passkey signers',
-    text: 'The Safe WebAuthn signer contracts are live on Gully Chain Testnet, so a device passkey can be an owner of a multisig there.',
+    text: 'Coming soon: a device passkey as an owner of a multisig, through the Safe WebAuthn signer contracts.',
   },
   {
     icon: 'fuel',
-    title: 'Gas sponsorship ready',
-    text: "Safe's ERC-4337 module and the Gully paymaster run on Gully Chain Testnet, so apps can pay their users' gas there.",
+    title: 'Gas sponsorship',
+    text: "Coming soon: Safe's ERC-4337 module and a paymaster, so apps can pay their users' gas.",
   },
   {
     icon: 'shieldCheck',
     title: 'Unmodified Safe 1.4.1 contracts',
-    text: 'The unmodified Safe 1.4.1 contracts: at the canonical addresses on Anubis Network, at the Gully Chain addresses on Kinetiq Elysium, source-verified on verify.gullychain.xyz.',
+    text: 'The unmodified Safe 1.4.1 contracts: at the canonical addresses on Anubis Network and Robinhood Chain, at Gully's deterministic deployment on Kinetiq Elysium, source-verified on verify.gullychain.xyz.',
   },
 ]
 
@@ -51,15 +48,15 @@ const FAQ = [
   },
   {
     q: 'Which networks does it serve?',
-    a: 'Anubis Network (chain id 6714, a mainnet), Kinetiq Elysium (chain id 99901, a mainnet) and Gully Chain Testnet (chain id 485590, for developers). On Anubis Network the native coin gasDAI pays gas only and cannot be sent: a multisig there holds and moves ERC-20 tokens. On Kinetiq Elysium HYPE is the gas coin and can be sent like any native coin.',
+    a: 'Kinetiq Elysium (chain id 99901), Robinhood Chain (chain id 4663) and Anubis Network (chain id 6714). On Anubis Network the native coin gasDAI pays gas only and cannot be sent: a multisig there holds and moves ERC-20 tokens. On Kinetiq Elysium HYPE is the gas coin and can be sent like any native coin.',
   },
   {
     q: 'Are the contracts the official Safe contracts?',
-    a: 'Yes. They are the unmodified Safe 1.4.1 contracts. On Anubis Network they are at the canonical addresses; on Gully Chain Testnet and Kinetiq Elysium they were deployed through a deterministic deployer, at the same addresses on both, creation code checked against the published artifacts. The addresses are listed in the Gully Chain docs.',
+    a: 'Yes. They are the unmodified Safe 1.4.1 contracts. On Anubis Network and Robinhood Chain they are at the canonical addresses; on Kinetiq Elysium they were deployed through a deterministic deployer, creation code checked against the published artifacts. The addresses are listed in the Gully Chain docs.',
   },
   {
     q: 'What does it cost?',
-    a: 'Gully Multisig is free. Creating a multisig and executing transactions cost gas on the chain you use: gasDAI on Anubis Network, HYPE on Kinetiq Elysium, test ETH on Gully Chain Testnet.',
+    a: 'Gully Multisig is free. Creating a multisig and executing transactions cost gas on the chain you use: HYPE on Kinetiq Elysium, ETH on Robinhood Chain, gasDAI on Anubis Network.',
   },
   {
     q: 'Can I watch a multisig without owning it?',
@@ -67,195 +64,7 @@ const FAQ = [
   },
 ]
 
-const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
-
-const timeAgo = (t: number) => {
-  const s = Math.max(0, Math.round((Date.now() - t) / 1000))
-  if (s < 60) return `${s}s ago`
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`
-  return `${Math.floor(s / 86400)}d ago`
-}
-
-const DAY = 86_400_000
-const startOfDay = (t: number) => {
-  const d = new Date(t)
-  d.setHours(0, 0, 0, 0)
-  return d.getTime()
-}
-
-type SafeInfo = { threshold: number; owners: number; nonce: number }
-
-/** Threshold, owners and nonce of the latest Safes from our Client Gateway (best effort). */
-const useSafeInfos = (safes: SafeCreation[]): Record<string, SafeInfo> => {
-  const [infos, setInfos] = useState<Record<string, SafeInfo>>({})
-  const key = safes.map((s) => s.address).join(',')
-  useEffect(() => {
-    if (!key) return
-    const ctrl = new AbortController()
-    key.split(',').forEach(async (addr) => {
-      try {
-        const res = await fetch(`${GATEWAY_URL_PRODUCTION}/v1/chains/485590/safes/${addr}`, { signal: ctrl.signal })
-        if (!res.ok) return
-        const j = (await res.json()) as { threshold: number; owners: unknown[]; nonce: number }
-        setInfos((prev) => ({ ...prev, [addr]: { threshold: j.threshold, owners: j.owners.length, nonce: j.nonce } }))
-      } catch {
-        // the table shows a dash
-      }
-    })
-    return () => ctrl.abort()
-  }, [key])
-  return infos
-}
-
-const LiveSection = ({ onNewSafe }: { onNewSafe: () => void }): ReactElement => {
-  const { data, error, loading } = useGullySafeStats()
-  const lastCount = useRef<number | null>(null)
-
-  useEffect(() => {
-    if (!data) return
-    if (lastCount.current !== null && data.safes.length > lastCount.current) onNewSafe()
-    lastCount.current = data.safes.length
-  }, [data, onNewSafe])
-
-  const cumulative = useMemo(() => (data?.safes ?? []).map((s, i) => ({ t: s.timestamp, v: i + 1 })), [data])
-
-  const daily = useMemo(() => {
-    const today = startOfDay(Date.now())
-    const days = Array.from({ length: 14 }, (_, i) => ({ day: today - (13 - i) * DAY, v: 0 }))
-    for (const e of data?.executions ?? []) {
-      const idx = Math.round((startOfDay(e.timestamp) - days[0].day) / DAY)
-      if (idx >= 0 && idx < days.length) days[idx].v += 1
-    }
-    return days
-  }, [data])
-
-  const latest = useMemo(() => (data?.safes ?? []).slice(-5).reverse(), [data])
-  const infos = useSafeInfos(latest)
-  const held = data ? Number(formatEther(data.heldWei)) : 0
-
-  const tiles = [
-    {
-      label: 'Multisigs on Gully Chain',
-      value: data?.safes.length ?? 0,
-      fmt: (n: number) => Math.round(n).toLocaleString('en-US'),
-    },
-    {
-      label: 'Transactions executed',
-      value: data?.executions.length ?? 0,
-      fmt: (n: number) => Math.round(n).toLocaleString('en-US'),
-    },
-    {
-      label: 'ETH held in multisigs',
-      value: held,
-      fmt: (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 4 }),
-    },
-    { label: 'Latest block', value: data?.head ?? 0, fmt: (n: number) => Math.round(n).toLocaleString('en-US') },
-  ]
-
-  return (
-    <section className={css.section} aria-labelledby="live-title">
-      <div className={css.sectionHead}>
-        <p className={css.eyebrow}>
-          <span className={`${css.liveDot} ${error && !data ? css.liveDotOff : ''}`} aria-hidden />
-          {error && !data ? 'Live data unavailable' : 'Live from Gully Chain Testnet'}
-        </p>
-        <h2 id="live-title" className={css.h2}>
-          Multisigs on Gully Chain, block by block
-        </h2>
-        <p className={css.sub}>
-          Read straight from the chain: every multisig the Safe 1.4.1 factories created, the transactions those
-          multisigs executed and the ETH they hold. Refreshes every 20 seconds.
-        </p>
-      </div>
-
-      <div className={css.tiles}>
-        {tiles.map((t) => (
-          <div key={t.label} className={css.tile}>
-            <span className={css.tileLabel}>{t.label}</span>
-            <span className={css.tileValue}>
-              {loading && !data ? <span className={css.skel} /> : <CountUp value={t.value} format={t.fmt} />}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <div className={css.charts}>
-        <div className={css.panel}>
-          <h3 className={css.panelTitle}>Multisigs created, total</h3>
-          {loading && !data ? (
-            <div className={css.chartSkel} />
-          ) : cumulative.length === 0 ? (
-            <div className={css.empty}>
-              <Icon name="activity" />
-              <span>
-                {error ? 'Could not reach the Gully Chain RPC. Retrying…' : 'No multisigs yet. Yours can be the first.'}
-              </span>
-            </div>
-          ) : (
-            <CumulativeChart points={cumulative} label="Multisigs created on Gully Chain, running total" />
-          )}
-        </div>
-        <div className={css.panel}>
-          <h3 className={css.panelTitle}>Multisig transactions per day, last 14 days</h3>
-          {loading && !data ? (
-            <div className={css.chartSkel} />
-          ) : (data?.executions.length ?? 0) === 0 ? (
-            <div className={css.empty}>
-              <Icon name="activity" />
-              <span>No multisig transactions executed yet.</span>
-            </div>
-          ) : (
-            <DailyColumns bars={daily} label="Multisig transactions executed per day" unit="transactions" />
-          )}
-        </div>
-      </div>
-
-      {latest.length > 0 && (
-        <div className={css.panel}>
-          <h3 className={css.panelTitle}>Latest multisigs</h3>
-          <table className={css.table}>
-            <thead>
-              <tr>
-                <th scope="col">Multisig</th>
-                <th scope="col">Signers</th>
-                <th scope="col">Txs (nonce)</th>
-                <th scope="col">Created</th>
-              </tr>
-            </thead>
-            <tbody>
-              {latest.map((s) => {
-                const info = infos[s.address]
-                return (
-                  <tr key={s.address}>
-                    <td data-label="Multisig">
-                      <a href={`${GULLY_EXPLORER}/address/${s.address}`} {...EXT} className={css.mono}>
-                        {short(s.address)}
-                      </a>
-                    </td>
-                    <td data-label="Signers">{info ? `${info.threshold} of ${info.owners}` : '–'}</td>
-                    <td data-label="Txs (nonce)">{info ? info.nonce : '–'}</td>
-                    <td data-label="Created">
-                      <a href={`${GULLY_EXPLORER}/tx/${s.tx}`} {...EXT}>
-                        {timeAgo(s.timestamp)}
-                      </a>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
-  )
-}
-
-const noop = () => {}
-
 const GullyLanding = (): ReactElement => {
-  const onNewSafe = noop
-
   const jsonLd = useMemo(
     () =>
       JSON.stringify([
@@ -267,7 +76,7 @@ const GullyLanding = (): ReactElement => {
           operatingSystem: 'Web',
           url: 'https://gullymultisig.xyz/welcome',
           description:
-            'Multi-signature smart accounts on Anubis Network, Kinetiq Elysium and Gully Chain Testnet, on the unmodified Safe 1.4.1 contracts.',
+            'Multi-signature smart accounts on Kinetiq Elysium, Robinhood Chain and Anubis Network, on the unmodified Safe 1.4.1 contracts.',
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           publisher: { '@type': 'Organization', name: 'Gully Labs', url: 'https://gullylabs.xyz' },
         },
@@ -294,7 +103,7 @@ const GullyLanding = (): ReactElement => {
       <main>
         <section className={css.hero}>
           <div className={css.heroCopy}>
-            <p className={css.eyebrow}>Anubis Network · Kinetiq Elysium · Gully Chain Testnet · Safe 1.4.1</p>
+            <p className={css.eyebrow}>Kinetiq Elysium · Robinhood Chain · Anubis Network · Safe 1.4.1</p>
             <h1 className={css.h1}>
               Shared wallets, <span className={css.grad}>many signers</span>
             </h1>
@@ -334,8 +143,6 @@ const GullyLanding = (): ReactElement => {
             <HeroLive />
           </div>
         </section>
-
-        <LiveSection onNewSafe={onNewSafe} />
 
         <section className={css.section} aria-labelledby="why-title">
           <div className={css.sectionHead}>

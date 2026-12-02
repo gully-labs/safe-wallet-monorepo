@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useAppSelector } from '@/store'
 import type { AddedSafesState } from '@/store/addedSafesSlice'
 import { selectAllAddedSafes } from '@/store/addedSafesSlice'
-import useChains from '@/hooks/useChains'
+import useVisibleChains from '@/hooks/useVisibleChains'
 import useWallet from '@/hooks/wallets/useWallet'
 import type { AddressBookState, VisitedSafesState } from '@/store/slices'
 import type { UndeployedSafesState } from '@safe-global/utils/features/counterfactual/store/types'
@@ -73,7 +73,8 @@ export const _buildSafeItem = (
 const useAllSafes = (): SafeItems | undefined => {
   const { address: walletAddress = '' } = useWallet() || {}
   const [allOwned = {}] = useAllOwnedSafes(walletAddress)
-  const { configs } = useChains()
+  // multisigs on a test network are listed only when "Show test networks" is on (hooks/useVisibleChains)
+  const configs = useVisibleChains()
   const allAdded = useAppSelector(selectAllAddedSafes)
   const allUndeployed = useAppSelector(selectUndeployedSafes)
   const allVisitedSafes = useAppSelector(selectAllVisitedSafes)

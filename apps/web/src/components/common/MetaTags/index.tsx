@@ -2,9 +2,9 @@ import { BRAND_NAME, IS_PRODUCTION, IS_BEHIND_IAP } from '@/config/constants'
 import { ContentSecurityPolicy, StrictTransportSecurity } from '@/config/securityHeaders'
 import { lightPalette, darkPalette } from '@safe-global/theme'
 
-// Gully Multisig: multisig smart accounts on Anubis Network and Gully Chain Testnet. Absolute URLs are required for
+// Gully Multisig: multisig smart accounts on the mainnet chains it serves (no test network in public copy). Absolute URLs are required for
 // OG/Twitter images. The description stays within 120 to 160 characters (checked in brand-v4.test.ts).
-export const descriptionText = `${BRAND_NAME}: multisig Safe smart accounts on Anubis Network and Gully Chain Testnet. Owner thresholds and batched transactions, built on Safe{Wallet}.`
+export const descriptionText = `${BRAND_NAME}: multisig Safe accounts on Kinetiq Elysium, Robinhood Chain and Anubis Network. Owner thresholds and batched transactions, built on Safe{Wallet}.`
 const OG_IMAGE_URL = 'https://gullymultisig.xyz/og-image.png'
 const titleText = BRAND_NAME
 export const landingTitle = `${BRAND_NAME}: shared wallets with many signers`

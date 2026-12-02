@@ -70,8 +70,7 @@ const GullyActions = (): ReactElement => {
   if (!record) {
     return (
       <Alert severity="info" data-testid="gully-actions-unsupported">
-        The Gully panel has no Gully Core or Gully Pay records for this network yet. Switch to Gully Chain Testnet or
-        Anubis Network.
+        The Gully panel has no Gully Core or Gully Pay records for this network yet. Switch to Anubis Network.
       </Alert>
     )
   }

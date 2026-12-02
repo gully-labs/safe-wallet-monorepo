@@ -5,9 +5,9 @@ import { logoForTheme } from '../chainLogo'
 import css from './styles.module.css'
 
 /**
- * The welcome hero's live card: every chain the stats file lists (written every 5 minutes from each chain's own Safe
- * transaction service), mainnets first, with count-up numbers and a 30-day chart of multisigs created or transactions
- * executed per day. A chain added to the stats job shows up here with no code change. Nothing is made up: while the
+ * The welcome hero's live card: every mainnet chain the stats file lists (written every 5 minutes from each chain's own Safe
+ * transaction service), with count-up numbers and a 30-day chart of multisigs created or transactions
+ * executed per day. A mainnet chain added to the stats job shows up here with no code change. Nothing is made up: while the
  * file loads the tiles and the chart shimmer (Gully Live UI gl-stat / gl-chart), and if it cannot be read the tiles say
  * "No data yet". The card is ink on both themes, so chain marks use their dark-background variant.
  */
@@ -64,7 +64,8 @@ const HeroLive = (): ReactElement => {
   }, [])
 
   const rows = useMemo(
-    () => (chains ?? []).slice().sort((a, b) => Number(Boolean(a.testnet)) - Number(Boolean(b.testnet))),
+    // mainnet chains only (owner 2026-12-01): a test network in the file is never drawn or counted
+    () => (chains ?? []).filter((c) => !c.testnet),
     [chains],
   )
   const bars = useMemo(() => last30(rows, metric), [rows, metric])
@@ -92,7 +93,7 @@ const HeroLive = (): ReactElement => {
           <img src={LOGO(c.id)} width={28} height={28} alt="" />
           <span className={css.heroLiveName}>
             <b>{c.name}</b>
-            <small>{c.testnet ? 'test funds' : 'mainnet'}</small>
+            <small>mainnet</small>
           </span>
           <span className={css.heroLiveNum}>
             <b>{c.safes}</b>
