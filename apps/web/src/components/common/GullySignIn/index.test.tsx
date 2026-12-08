@@ -43,7 +43,9 @@ describe('GullySignIn', () => {
     })
     ;(client as unknown as { renderSignIn: typeof renderSignIn }).renderSignIn = renderSignIn
     render(<GullySignIn />)
-    await waitFor(() => expect(renderSignIn).toHaveBeenCalledWith(expect.any(HTMLElement), { style: 'chip', theme: 'dark' }))
+    await waitFor(() =>
+      expect(renderSignIn).toHaveBeenCalledWith(expect.any(HTMLElement), { style: 'chip', theme: 'dark' }),
+    )
     expect(client.renderButton).not.toHaveBeenCalled()
   })
 

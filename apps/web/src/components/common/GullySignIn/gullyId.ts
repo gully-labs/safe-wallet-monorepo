@@ -31,7 +31,15 @@ export type GullyClient = {
   signOut(): Promise<void>
   onChange(cb: (s: GullySession | null) => void): () => void
   /** SDK 1.7+: the shared "Gully ID | Sign in" entry (chip), wallet chip once signed in, shared modal with failure states. */
-  renderSignIn?(el: HTMLElement, o?: { style?: 'chip' | 'promise' | 'pill'; theme?: 'dark' | 'light' | 'auto'; onSignIn?: (s: GullySession) => void; onError?: (e: unknown) => void }): () => void
+  renderSignIn?(
+    el: HTMLElement,
+    o?: {
+      style?: 'chip' | 'promise' | 'pill'
+      theme?: 'dark' | 'light' | 'auto'
+      onSignIn?: (s: GullySession) => void
+      onError?: (e: unknown) => void
+    },
+  ): () => void
   renderButton(
     el: HTMLElement,
     o?: {
