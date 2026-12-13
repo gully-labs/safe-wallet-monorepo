@@ -1,27 +1,22 @@
-<!-- gully-header:start -->
-<p align="center">
-  <a href="https://multisig.gullychain.xyz">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/gullychain-wordmark-for-dark-bg.png">
-      <img alt="Gully Chain" src=".github/assets/gullychain-wordmark-for-light-bg.png" width="360">
-    </picture>
-  </a>
-</p>
-
-<p align="center"><b>The social chain where your profile is your wallet. Arbitrum Orbit L3, testnet chain 485590.</b></p>
-
-<p align="center">Gully Multisig: the Safe{Wallet} web app built by Gully Labs, serving Anubis Network and Gully Chain Testnet.</p>
+<!-- gully-header:start (generated: gully-labs/.github brand/readme, do not edit by hand) -->
+<a href="https://gullymultisig.xyz">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/banners/safe-wallet-monorepo-dark-narrow.svg">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/banners/safe-wallet-monorepo-light-narrow.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/banners/safe-wallet-monorepo-dark.svg">
+    <img alt="Gully Multisig: safe-wallet-monorepo. Gully Multisig: the Safe wallet app. The Safe wallet web app with Gully Chain and the Gully Multisig networks added." src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/banners/safe-wallet-monorepo-light.svg" width="100%">
+  </picture>
+</a>
 
 <p align="center">
-  <a href="https://gullychain.xyz"><img src="https://img.shields.io/badge/gullychain.xyz-01D9FA?style=for-the-badge&labelColor=000000&logo=googlechrome&logoColor=000000" alt="Website"></a>
-  <a href="https://multisig.gullychain.xyz"><img src="https://img.shields.io/badge/multisig.gullychain.xyz-0A0F1A?style=for-the-badge&labelColor=000000&logo=googlechrome&logoColor=01D9FA" alt="App"></a>
-  <a href="https://docs.gullychain.xyz"><img src="https://img.shields.io/badge/Docs-0A0F1A?style=for-the-badge&labelColor=000000&logo=readthedocs&logoColor=01D9FA" alt="Docs"></a>
-  <a href="https://t.me/GullyChain"><img src="https://img.shields.io/badge/Telegram-0A0F1A?style=for-the-badge&labelColor=000000&logo=telegram&logoColor=26A5E4" alt="Telegram"></a>
-  <a href="https://discord.com/invite/tY2ErsNNBp"><img src="https://img.shields.io/badge/Discord-0A0F1A?style=for-the-badge&labelColor=000000&logo=discord&logoColor=5865F2" alt="Discord"></a>
-  <a href="https://x.com/Gully_Labs"><img src="https://img.shields.io/badge/@Gully__Labs-0A0F1A?style=for-the-badge&labelColor=000000&logo=x&logoColor=white" alt="X"></a>
+  <a href="https://gullymultisig.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/multisig/site-dark.svg"><img alt="Website: gullymultisig.xyz" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/multisig/site-light.svg" height="40"></picture></a>
+  <a href="https://docs.gullychain.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/multisig/docs-dark.svg"><img alt="Gully Chain docs" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/multisig/docs-light.svg" height="40"></picture></a>
+  <a href="https://x.com/Gully_Chain"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/multisig/x-dark.svg"><img alt="Gully Chain on X" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/multisig/x-light.svg" height="40"></picture></a>
+  <a href="https://discord.com/invite/tY2ErsNNBp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/multisig/discord-dark.svg"><img alt="Gully Chain on Discord" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/multisig/discord-light.svg" height="40"></picture></a>
+  <a href="https://github.com/gully-labs"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/multisig/github-dark.svg"><img alt="Gully Labs on GitHub" src="https://raw.githubusercontent.com/gully-labs/.github/main/brand/readme/buttons/multisig/github-light.svg" height="40"></picture></a>
 </p>
 
-<p align="center"><sub>A Gully Chain fork of <a href="https://github.com/safe-global/safe-wallet-monorepo">safe-global/safe-wallet-monorepo</a>, maintained by <a href="https://gullylabs.xyz">Gully Labs</a>. It is used under its GPL-3.0 licence; the upstream LICENSE, copyright and attribution notices are kept unchanged. The upstream README follows below as published. Not affiliated with or endorsed by safe-global.</sub></p>
+<p align="center"><sub>A Gully Multisig fork of <a href="https://github.com/safe-global/safe-wallet-monorepo">safe-global/safe-wallet-monorepo</a>, maintained by <a href="https://gullylabs.xyz">Gully Labs</a>. Used under its GPL-3.0 licence; the upstream LICENSE, copyright and attribution notices are kept unchanged. The upstream README follows below as published. Not affiliated with or endorsed by safe-global.</sub></p>
 
 ---
 <!-- gully-header:end -->
